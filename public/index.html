@@ -1,0 +1,897 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FitCare Hub - Your Health Dashboard</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        /* Custom scrollbar for a cleaner look */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #1f2937; }
+        ::-webkit-scrollbar-thumb { background: #4b5563; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #6b7280; }
+        /* Smooth transitions for theme and layout changes */
+        body, .transition-all { transition: all 0.3s ease-in-out; }
+        .sidebar-icon {
+            transition: all 0.2s ease-in-out;
+        }
+        .sidebar-icon:hover {
+            transform: scale(1.1);
+        }
+        /* Page load animation */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .fade-in {
+            animation: fadeIn 0.5s ease-out forwards;
+        }
+        /* Chat bubble styles */
+        .chat-bubble {
+            max-width: 75%;
+            padding: 10px 15px;
+            border-radius: 20px;
+            word-wrap: break-word;
+        }
+        .user-bubble {
+            background-color: #3b82f6; /* blue-500 */
+            color: white;
+            align-self: flex-end;
+            border-bottom-right-radius: 5px;
+        }
+        .ai-bubble {
+            background-color: #e5e7eb; /* gray-200 */
+            color: #1f2937; /* gray-800 */
+            align-self: flex-start;
+            border-bottom-left-radius: 5px;
+        }
+        .dark .ai-bubble {
+            background-color: #374151; /* gray-700 */
+            color: #f3f4f6; /* gray-100 */
+        }
+        /* Typing indicator animation */
+        @keyframes typing {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-3px); }
+        }
+        .typing-dot {
+            animation: typing 1s infinite ease-in-out;
+        }
+    </style>
+    <script>
+        // Tailwind dark mode configuration
+        tailwind.config = {
+            darkMode: 'class',
+        }
+    </script>
+</head>
+<body class="bg-gray-100 dark:bg-gray-900 text-gray-800 dark:text-gray-200 font-sans">
+
+    <div id="app-container" class="flex h-screen overflow-hidden">
+        
+        <!-- Sidebar Navigation -->
+        <aside id="sidebar" class="w-20 bg-white dark:bg-gray-800 p-4 flex flex-col items-center space-y-6 shadow-lg">
+            <!-- Logo -->
+            <div class="sidebar-icon">
+                 <svg class="w-10 h-10 text-indigo-500" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m-15.357-2a8.001 8.001 0 0115.357-2m0 0H15"></path></svg>
+            </div>
+            
+            <nav class="flex flex-col items-center space-y-4 flex-grow">
+                <a href="#dashboard" class="nav-link sidebar-icon p-2 rounded-lg text-gray-500 hover:bg-indigo-100 dark:hover:bg-gray-700 hover:text-indigo-600 dark:hover:text-white" title="Dashboard">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"></path></svg>
+                </a>
+                 <a href="#medicines" class="nav-link sidebar-icon p-2 rounded-lg text-gray-500 hover:bg-indigo-100 dark:hover:bg-gray-700 hover:text-indigo-600 dark:hover:text-white" title="Medicine Reminder">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                </a>
+                <a href="#water" class="nav-link sidebar-icon p-2 rounded-lg text-gray-500 hover:bg-indigo-100 dark:hover:bg-gray-700 hover:text-indigo-600 dark:hover:text-white" title="Water Tracker">
+                   <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>
+                </a>
+                <a href="#workouts" class="nav-link sidebar-icon p-2 rounded-lg text-gray-500 hover:bg-indigo-100 dark:hover:bg-gray-700 hover:text-indigo-600 dark:hover:text-white" title="Workout Tracker">
+                     <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-12v4m-2-2h4m5 4v4m-2-2h4M17 3v4m-2-2h4M5 21v-4m2 2H3m14-2v-4m2 2h-4"></path></svg>
+                </a>
+                 <a href="#sleep" class="nav-link sidebar-icon p-2 rounded-lg text-gray-500 hover:bg-indigo-100 dark:hover:bg-gray-700 hover:text-indigo-600 dark:hover:text-white" title="Sleep Tracker">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"></path></svg>
+                </a>
+                <a href="#calculator" class="nav-link sidebar-icon p-2 rounded-lg text-gray-500 hover:bg-indigo-100 dark:hover:bg-gray-700 hover:text-indigo-600 dark:hover:text-white" title="Health Calculators">
+                     <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z"></path></svg>
+                </a>
+                <a href="#ai-coach" class="nav-link sidebar-icon p-2 rounded-lg text-gray-500 hover:bg-indigo-100 dark:hover:bg-gray-700 hover:text-indigo-600 dark:hover:text-white" title="AI Coach">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"></path></svg>
+                </a>
+            </nav>
+            
+            <!-- Theme Toggle -->
+            <div class="sidebar-icon">
+                <button id="theme-toggle" class="p-2 rounded-lg text-gray-500 hover:bg-indigo-100 dark:hover:bg-gray-700 hover:text-indigo-600 dark:hover:text-white">
+                    <svg id="theme-icon-light" class="w-6 h-6 hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"></path></svg>
+                    <svg id="theme-icon-dark" class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"></path></svg>
+                </button>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="flex-1 overflow-y-auto p-4 sm:p-6 lg:p-8">
+            <div id="main-content" class="fade-in">
+                <!-- Content will be injected here by JavaScript -->
+            </div>
+        </main>
+    </div>
+
+    <!-- Modal Placeholder -->
+    <div id="modal-placeholder"></div>
+    
+    <!-- Notification Permission Banner -->
+    <div id="notification-banner" class="hidden fixed bottom-4 right-4 bg-white dark:bg-gray-800 shadow-lg rounded-lg p-4 max-w-sm text-sm">
+        <p class="mb-2">Enable notifications to get timely medicine reminders.</p>
+        <div class="flex justify-end space-x-2">
+            <button id="deny-notifications" class="px-3 py-1 rounded bg-gray-200 dark:bg-gray-700 hover:bg-gray-300 dark:hover:bg-gray-600">Later</button>
+            <button id="allow-notifications" class="px-3 py-1 rounded bg-indigo-500 text-white hover:bg-indigo-600">Enable</button>
+        </div>
+    </div>
+
+
+    <script>
+        // --- App Initialization ---
+        document.addEventListener('DOMContentLoaded', () => {
+            const app = new FitCareApp();
+            app.init();
+        });
+
+        class FitCareApp {
+            constructor() {
+                this.content = document.getElementById('main-content');
+                this.navLinks = document.querySelectorAll('.nav-link');
+                this.themeToggle = document.getElementById('theme-toggle');
+                this.charts = {}; // To store chart instances
+            }
+
+            init() {
+                this.setupEventListeners();
+                this.handleRouting();
+                this.initTheme();
+                this.checkNotificationPermission();
+            }
+
+            setupEventListeners() {
+                window.addEventListener('hashchange', this.handleRouting.bind(this));
+                this.themeToggle.addEventListener('click', this.toggleTheme.bind(this));
+                
+                // Notification banner listeners
+                document.getElementById('allow-notifications').addEventListener('click', () => {
+                    Notification.requestPermission().then(permission => {
+                         if (permission === 'granted') {
+                            new Notification('FitCare Hub', { body: 'Notifications are enabled!' });
+                        }
+                        document.getElementById('notification-banner').classList.add('hidden');
+                    });
+                });
+                document.getElementById('deny-notifications').addEventListener('click', () => {
+                    document.getElementById('notification-banner').classList.add('hidden');
+                });
+            }
+
+            // --- Routing ---
+            handleRouting() {
+                const route = window.location.hash.substring(1) || 'dashboard';
+                this.loadContent(route);
+                this.updateActiveLink(route);
+            }
+
+            loadContent(page) {
+                // Clear previous content and destroy old charts to prevent memory leaks
+                this.content.innerHTML = '';
+                Object.values(this.charts).forEach(chart => chart.destroy());
+                this.charts = {};
+
+                const pageLoaders = {
+                    'dashboard': this.renderDashboard,
+                    'medicines': this.renderMedicines,
+                    'water': this.renderWater,
+                    'workouts': this.renderWorkouts,
+                    'sleep': this.renderSleep,
+                    'calculator': this.renderCalculator,
+                    'ai-coach': this.renderAICoach, // <-- NEW: Route for the AI Coach
+                };
+                
+                const loader = pageLoaders[page] || this.renderNotFound;
+                loader.call(this);
+            }
+            
+            updateActiveLink(page) {
+                this.navLinks.forEach(link => {
+                    link.classList.remove('bg-indigo-100', 'dark:bg-gray-700', 'text-indigo-600', 'dark:text-white');
+                    link.classList.add('text-gray-500');
+                    if (link.getAttribute('href') === `#${page}`) {
+                        link.classList.add('bg-indigo-100', 'dark:bg-gray-700', 'text-indigo-600', 'dark:text-white');
+                        link.classList.remove('text-gray-500');
+                    }
+                });
+            }
+
+            // --- Page Renderers ---
+            
+            renderDashboard() {
+                 this.content.innerHTML = `
+                    <h1 class="text-3xl font-bold mb-6 text-gray-800 dark:text-white">Welcome to FitCare Hub</h1>
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                        <!-- Summary Cards -->
+                        <div class="bg-white dark:bg-gray-800 p-6 rounded-xl shadow-md">
+                            <h2 class="font-bold text-lg mb-2 text-indigo-500">Today's Water Intake</h2>
+                            <p id="dashboard-water" class="text-3xl font-semibold">Loading...</p>
+                        </div>
+                        <div class="bg-white dark:bg-gray-800 p-6 rounded-xl shadow-md">
+                            <h2 class="font-bold text-lg mb-2 text-green-500">Workouts This Week</h2>
+                            <p id="dashboard-workouts" class="text-3xl font-semibold">Loading...</p>
+                        </div>
+                         <div class="bg-white dark:bg-gray-800 p-6 rounded-xl shadow-md">
+                            <h2 class="font-bold text-lg mb-2 text-purple-500">Avg. Sleep This Week</h2>
+                            <p id="dashboard-sleep" class="text-3xl font-semibold">Loading...</p>
+                        </div>
+                        <div class="bg-white dark:bg-gray-800 p-6 rounded-xl shadow-md">
+                            <h2 class="font-bold text-lg mb-2 text-red-500">Today's Medicines</h2>
+                            <div id="dashboard-medicines" class="text-sm space-y-1 mt-2">Loading...</div>
+                        </div>
+                         <!-- Quick Actions -->
+                        <div class="md:col-span-2 lg:col-span-4 bg-white dark:bg-gray-800 p-6 rounded-xl shadow-md">
+                             <h2 class="font-bold text-lg mb-4">Quick Actions</h2>
+                             <div class="flex flex-wrap gap-4">
+                                <a href="#medicines" class="bg-indigo-500 hover:bg-indigo-600 text-white font-bold py-2 px-4 rounded-lg">Add Medicine</a>
+                                <a href="#water" class="bg-blue-500 hover:bg-blue-600 text-white font-bold py-2 px-4 rounded-lg">Log Water</a>
+                                <a href="#workouts" class="bg-green-500 hover:bg-green-600 text-white font-bold py-2 px-4 rounded-lg">Log Workout</a>
+                             </div>
+                        </div>
+                    </div>
+                `;
+                this.loadDashboardData();
+            }
+
+            async loadDashboardData() {
+                // Water data for today
+                const waterData = await this.fetchAPI('water');
+                const today = new Date().toISOString().split('T')[0];
+                const todayWater = waterData.filter(w => w.date === today).reduce((sum, w) => sum + w.amount, 0);
+                document.getElementById('dashboard-water').textContent = `${todayWater} glasses`;
+
+                // Workout data for this week
+                const workoutData = await this.fetchAPI('workouts');
+                const oneWeekAgo = new Date();
+                oneWeekAgo.setDate(oneWeekAgo.getDate() - 7);
+                const thisWeekWorkouts = workoutData.filter(w => new Date(w.date) >= oneWeekAgo).length;
+                document.getElementById('dashboard-workouts').textContent = `${thisWeekWorkouts} sessions`;
+
+                // Sleep data for this week
+                const sleepData = await this.fetchAPI('sleep');
+                const thisWeekSleep = sleepData.filter(s => new Date(s.date) >= oneWeekAgo);
+                const avgSleep = thisWeekSleep.length > 0
+                    ? (thisWeekSleep.reduce((sum, s) => sum + parseFloat(s.duration), 0) / thisWeekSleep.length).toFixed(1)
+                    : 0;
+                document.getElementById('dashboard-sleep').textContent = `${avgSleep} hours`;
+                
+                // --- NEW: Medicine data for today ---
+                const medicineData = await this.fetchAPI('medicines');
+                const medListDiv = document.getElementById('dashboard-medicines');
+                if (medicineData && medicineData.length > 0) {
+                    // Sort medicines by time
+                    medicineData.sort((a, b) => a.time.localeCompare(b.time));
+                    medListDiv.innerHTML = medicineData.map(med => `
+                        <div class="flex justify-between items-center text-gray-700 dark:text-gray-300">
+                            <span>${med.name}</span>
+                            <span class="font-semibold text-gray-900 dark:text-white">${med.time}</span>
+                        </div>
+                    `).join('');
+                } else {
+                    medListDiv.innerHTML = `<p class="text-gray-500">No medicines scheduled.</p>`;
+                }
+            }
+
+            async renderMedicines() {
+                this.content.innerHTML = `
+                    <div class="flex justify-between items-center mb-6">
+                         <h1 class="text-3xl font-bold">Medicine Reminders</h1>
+                         <button id="add-medicine-btn" class="bg-indigo-500 hover:bg-indigo-600 text-white font-bold py-2 px-4 rounded-lg">Add New</button>
+                    </div>
+                    <div id="medicine-list" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+                `;
+                document.getElementById('add-medicine-btn').addEventListener('click', () => this.showMedicineForm());
+                this.loadMedicines();
+            }
+            
+            async loadMedicines() {
+                const medicines = await this.fetchAPI('medicines');
+                const list = document.getElementById('medicine-list');
+                list.innerHTML = ''; // Clear current list
+                if (medicines.length === 0) {
+                    list.innerHTML = `<p class="col-span-full text-center text-gray-500">No medicine reminders yet. Add one to get started!</p>`;
+                    return;
+                }
+                medicines.forEach(med => {
+                    const card = document.createElement('div');
+                    card.className = "bg-white dark:bg-gray-800 p-6 rounded-xl shadow-md flex flex-col justify-between";
+                    card.innerHTML = `
+                        <div>
+                            <h3 class="text-xl font-bold text-indigo-400">${med.name}</h3>
+                            <p class="text-gray-600 dark:text-gray-400">Dosage: ${med.dosage}</p>
+                            <p class="text-2xl font-semibold my-2">${med.time}</p>
+                        </div>
+                        <div class="flex justify-end space-x-2 mt-4">
+                            <button class="edit-btn text-sm text-yellow-500 hover:underline" data-id="${med.id}">Edit</button>
+                            <button class="delete-btn text-sm text-red-500 hover:underline" data-id="${med.id}">Delete</button>
+                        </div>
+                    `;
+                    list.appendChild(card);
+                });
+
+                list.querySelectorAll('.edit-btn').forEach(btn => btn.addEventListener('click', (e) => this.showMedicineForm(e.target.dataset.id)));
+                list.querySelectorAll('.delete-btn').forEach(btn => btn.addEventListener('click', (e) => this.deleteItem('medicines', e.target.dataset.id, this.loadMedicines.bind(this))));
+            }
+            
+            async showMedicineForm(id) {
+                const isEditing = !!id;
+                let existingData = {};
+                if (isEditing) {
+                    const medicines = await this.fetchAPI('medicines');
+                    existingData = medicines.find(m => m.id === id);
+                }
+
+                this.showModal({
+                    title: isEditing ? 'Edit Medicine Reminder' : 'Add Medicine Reminder',
+                    body: `
+                        <form id="medicine-form">
+                            <div class="mb-4">
+                                <label for="name" class="block text-sm font-medium">Medicine Name</label>
+                                <input type="text" id="name" name="name" value="${existingData.name || ''}" class="mt-1 block w-full bg-gray-100 dark:bg-gray-700 border-transparent rounded-md p-2" required>
+                            </div>
+                             <div class="mb-4">
+                                <label for="dosage" class="block text-sm font-medium">Dosage (e.g., 1 pill)</label>
+                                <input type="text" id="dosage" name="dosage" value="${existingData.dosage || ''}" class="mt-1 block w-full bg-gray-100 dark:bg-gray-700 border-transparent rounded-md p-2" required>
+                            </div>
+                             <div class="mb-4">
+                                <label for="time" class="block text-sm font-medium">Time</label>
+                                <input type="time" id="time" name="time" value="${existingData.time || ''}" class="mt-1 block w-full bg-gray-100 dark:bg-gray-700 border-transparent rounded-md p-2" required>
+                            </div>
+                        </form>
+                    `,
+                    onSave: async () => {
+                        const form = document.getElementById('medicine-form');
+                        const formData = new FormData(form);
+                        const data = Object.fromEntries(formData.entries());
+                        
+                        if (isEditing) {
+                            await this.updateItem('medicines', id, data, this.loadMedicines.bind(this));
+                        } else {
+                            await this.createItem('medicines', data, this.loadMedicines.bind(this));
+                        }
+                        this.hideModal();
+                    }
+                });
+            }
+
+            async renderWater() {
+                this.content.innerHTML = `
+                    <h1 class="text-3xl font-bold mb-6">Water Tracker</h1>
+                    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                        <div class="lg:col-span-1 bg-white dark:bg-gray-800 p-6 rounded-xl shadow-md">
+                            <h2 class="text-xl font-bold mb-4">Log Your Intake</h2>
+                            <p class="text-gray-500 mb-4">Goal: 8 glasses per day</p>
+                            <div class="flex items-center space-x-4">
+                               <button id="add-water-btn" class="bg-blue-500 hover:bg-blue-600 text-white font-bold py-2 px-6 rounded-lg">Log 1 Glass</button>
+                               <span id="today-water-count" class="text-2xl font-semibold">0</span>
+                            </div>
+                            <div class="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-4 mt-6">
+                                <div id="water-progress-bar" class="bg-blue-500 h-4 rounded-full" style="width: 0%;"></div>
+                            </div>
+                        </div>
+                        <div class="lg:col-span-2 bg-white dark:bg-gray-800 p-6 rounded-xl shadow-md">
+                             <h2 class="text-xl font-bold mb-4">Weekly Progress</h2>
+                             <canvas id="water-chart"></canvas>
+                        </div>
+                    </div>
+                `;
+                document.getElementById('add-water-btn').addEventListener('click', async () => {
+                    const today = new Date().toISOString().split('T')[0];
+                    await this.createItem('water', { amount: 1, date: today }, this.loadWaterData.bind(this));
+                });
+                this.loadWaterData();
+            }
+
+            async loadWaterData() {
+                const waterData = await this.fetchAPI('water');
+                const today = new Date().toISOString().split('T')[0];
+                const todayCount = waterData.filter(w => w.date === today).reduce((sum, w) => sum + w.amount, 0);
+
+                document.getElementById('today-water-count').textContent = `${todayCount} glasses`;
+                const progress = Math.min((todayCount / 8) * 100, 100);
+                document.getElementById('water-progress-bar').style.width = `${progress}%`;
+                
+                // Chart logic
+                const labels = [];
+                const data = [];
+                for (let i = 6; i >= 0; i--) {
+                    const d = new Date();
+                    d.setDate(d.getDate() - i);
+                    const dateString = d.toISOString().split('T')[0];
+                    labels.push(d.toLocaleDateString('en-US', { weekday: 'short' }));
+                    const dayCount = waterData.filter(w => w.date === dateString).reduce((sum, w) => sum + w.amount, 0);
+                    data.push(dayCount);
+                }
+
+                const ctx = document.getElementById('water-chart').getContext('2d');
+                if (this.charts.water) this.charts.water.destroy(); // Destroy old chart before creating new one
+                this.charts.water = new Chart(ctx, {
+                    type: 'bar',
+                    data: {
+                        labels: labels,
+                        datasets: [{
+                            label: 'Glasses of Water',
+                            data: data,
+                            backgroundColor: 'rgba(59, 130, 246, 0.5)',
+                            borderColor: 'rgba(59, 130, 246, 1)',
+                            borderWidth: 1,
+                            borderRadius: 5,
+                        }]
+                    },
+                    options: { scales: { y: { beginAtZero: true, max: 10 } } }
+                });
+            }
+            
+            renderWorkouts() {
+                this.content.innerHTML = `
+                    <div class="flex justify-between items-center mb-6">
+                         <h1 class="text-3xl font-bold">Workout Tracker</h1>
+                         <button id="add-workout-btn" class="bg-green-500 hover:bg-green-600 text-white font-bold py-2 px-4 rounded-lg">Log Workout</button>
+                    </div>
+                     <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-6">
+                        <div class="bg-white dark:bg-gray-800 p-6 rounded-xl shadow-md">
+                            <h2 class="font-bold text-lg mb-2 text-green-500">Total Workouts</h2>
+                            <p id="total-workouts" class="text-3xl font-semibold">Loading...</p>
+                        </div>
+                     </div>
+                    <div id="workout-list" class="space-y-4"></div>
+                `;
+                document.getElementById('add-workout-btn').addEventListener('click', () => this.showWorkoutForm());
+                this.loadWorkouts();
+            }
+
+            async loadWorkouts() {
+                const workouts = await this.fetchAPI('workouts');
+                document.getElementById('total-workouts').textContent = workouts.length;
+                const list = document.getElementById('workout-list');
+                list.innerHTML = '';
+                 if (workouts.length === 0) {
+                    list.innerHTML = `<p class="text-center text-gray-500">No workouts logged yet.</p>`;
+                    return;
+                }
+                workouts.sort((a,b) => new Date(b.date) - new Date(a.date)).forEach(workout => {
+                     const card = document.createElement('div');
+                    card.className = "bg-white dark:bg-gray-800 p-4 rounded-xl shadow-md";
+                    card.innerHTML = `
+                        <div class="flex justify-between items-center">
+                            <div>
+                               <p class="font-bold text-lg">${workout.exercise}</p>
+                               <p class="text-sm text-gray-500">${new Date(workout.date).toLocaleDateString()}</p>
+                            </div>
+                             <p class="text-gray-700 dark:text-gray-300">${workout.sets} sets x ${workout.reps} reps @ ${workout.weight} kg</p>
+                             <button class="delete-btn text-sm text-red-500 hover:underline" data-id="${workout.id}">Delete</button>
+                        </div>
+                    `;
+                    list.appendChild(card);
+                });
+                 list.querySelectorAll('.delete-btn').forEach(btn => btn.addEventListener('click', (e) => this.deleteItem('workouts', e.target.dataset.id, this.loadWorkouts.bind(this))));
+            }
+            
+            showWorkoutForm() {
+                 this.showModal({
+                    title: 'Log New Workout',
+                    body: `
+                        <form id="workout-form">
+                            <input type="date" id="date" name="date" value="${new Date().toISOString().split('T')[0]}" class="mt-1 mb-4 block w-full bg-gray-100 dark:bg-gray-700 border-transparent rounded-md p-2" required>
+                            <input type="text" id="exercise" name="exercise" placeholder="Exercise Name (e.g., Bench Press)" class="mt-1 mb-4 block w-full bg-gray-100 dark:bg-gray-700 border-transparent rounded-md p-2" required>
+                            <div class="grid grid-cols-3 gap-4">
+                                <input type="number" id="sets" name="sets" placeholder="Sets" class="mt-1 block w-full bg-gray-100 dark:bg-gray-700 border-transparent rounded-md p-2" required>
+                                <input type="number" id="reps" name="reps" placeholder="Reps" class="mt-1 block w-full bg-gray-100 dark:bg-gray-700 border-transparent rounded-md p-2" required>
+                                <input type="number" id="weight" name="weight" placeholder="Weight (kg)" class="mt-1 block w-full bg-gray-100 dark:bg-gray-700 border-transparent rounded-md p-2" required>
+                            </div>
+                        </form>
+                    `,
+                    onSave: async () => {
+                        const form = document.getElementById('workout-form');
+                        const formData = new FormData(form);
+                        const data = Object.fromEntries(formData.entries());
+                        await this.createItem('workouts', data, this.loadWorkouts.bind(this));
+                        this.hideModal();
+                    }
+                });
+            }
+
+            async renderSleep() {
+                this.content.innerHTML = `
+                     <div class="flex justify-between items-center mb-6">
+                         <h1 class="text-3xl font-bold">Sleep Tracker</h1>
+                         <button id="add-sleep-btn" class="bg-purple-500 hover:bg-purple-600 text-white font-bold py-2 px-4 rounded-lg">Log Sleep</button>
+                    </div>
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                       <div class="bg-white dark:bg-gray-800 p-6 rounded-xl shadow-md">
+                            <h2 class="text-xl font-bold mb-4">Recent Sleep</h2>
+                            <ul id="sleep-list" class="space-y-2"></ul>
+                       </div>
+                        <div class="bg-white dark:bg-gray-800 p-6 rounded-xl shadow-md">
+                             <h2 class="text-xl font-bold mb-4">Weekly Pattern</h2>
+                             <canvas id="sleep-chart"></canvas>
+                        </div>
+                    </div>
+                `;
+                 document.getElementById('add-sleep-btn').addEventListener('click', () => this.showSleepForm());
+                 this.loadSleepData();
+            }
+
+            async loadSleepData() {
+                 const sleepData = await this.fetchAPI('sleep');
+                 const list = document.getElementById('sleep-list');
+                 list.innerHTML = '';
+                  if (sleepData.length === 0) {
+                    list.innerHTML = `<p class="text-center text-gray-500">No sleep data logged.</p>`;
+                } else {
+                    sleepData.sort((a,b) => new Date(b.date) - new Date(a.date)).slice(0, 5).forEach(sleep => {
+                        const item = document.createElement('li');
+                        item.className = 'flex justify-between items-center';
+                        item.innerHTML = `
+                            <span>${new Date(sleep.date).toLocaleDateString()}</span>
+                            <span class="font-semibold">${sleep.duration} hours</span>
+                        `;
+                        list.appendChild(item);
+                    });
+                }
+                
+                // Chart logic
+                const labels = [];
+                const data = [];
+                for (let i = 6; i >= 0; i--) {
+                    const d = new Date();
+                    d.setDate(d.getDate() - i);
+                    const dateString = d.toISOString().split('T')[0];
+                    labels.push(d.toLocaleDateString('en-US', { weekday: 'short' }));
+                    const daySleep = sleepData.find(s => s.date === dateString);
+                    data.push(daySleep ? parseFloat(daySleep.duration) : 0);
+                }
+
+                const ctx = document.getElementById('sleep-chart').getContext('2d');
+                if (this.charts.sleep) this.charts.sleep.destroy();
+                this.charts.sleep = new Chart(ctx, {
+                    type: 'line',
+                    data: {
+                        labels: labels,
+                        datasets: [{
+                            label: 'Hours of Sleep',
+                            data: data,
+                            backgroundColor: 'rgba(168, 85, 247, 0.2)',
+                            borderColor: 'rgba(168, 85, 247, 1)',
+                            borderWidth: 2,
+                            tension: 0.3,
+                            fill: true,
+                        }]
+                    },
+                    options: { scales: { y: { beginAtZero: true, max: 12 } } }
+                });
+            }
+            
+            showSleepForm() {
+                 this.showModal({
+                    title: 'Log Sleep',
+                    body: `
+                        <form id="sleep-form">
+                            <label for="date" class="block text-sm font-medium">Date</label>
+                            <input type="date" id="date" name="date" value="${new Date().toISOString().split('T')[0]}" class="mt-1 mb-4 block w-full bg-gray-100 dark:bg-gray-700 border-transparent rounded-md p-2" required>
+                            <label for="duration" class="block text-sm font-medium">Duration (hours)</label>
+                            <input type="number" step="0.1" id="duration" name="duration" placeholder="e.g., 7.5" class="mt-1 block w-full bg-gray-100 dark:bg-gray-700 border-transparent rounded-md p-2" required>
+                        </form>
+                    `,
+                    onSave: async () => {
+                        const form = document.getElementById('sleep-form');
+                        const formData = new FormData(form);
+                        const data = Object.fromEntries(formData.entries());
+                        await this.createItem('sleep', data, this.loadSleepData.bind(this));
+                        this.hideModal();
+                    }
+                });
+            }
+
+            renderCalculator() {
+                this.content.innerHTML = `
+                    <h1 class="text-3xl font-bold mb-6">Health Calculators</h1>
+                    <div class="bg-white dark:bg-gray-800 p-6 rounded-xl shadow-md">
+                        <h2 class="text-2xl font-bold mb-4">BMI Calculator</h2>
+                        <form id="bmi-form" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div>
+                                <label for="weight" class="block text-sm font-medium">Weight (kg)</label>
+                                <input type="number" id="weight" class="mt-1 block w-full bg-gray-100 dark:bg-gray-700 border-transparent rounded-md p-2" required>
+                            </div>
+                             <div>
+                                <label for="height" class="block text-sm font-medium">Height (cm)</label>
+                                <input type="number" id="height" class="mt-1 block w-full bg-gray-100 dark:bg-gray-700 border-transparent rounded-md p-2" required>
+                            </div>
+                        </form>
+                        <div id="bmi-result" class="mt-6 text-center"></div>
+                    </div>
+                `;
+                const form = document.getElementById('bmi-form');
+                form.addEventListener('input', () => {
+                    const weight = parseFloat(document.getElementById('weight').value);
+                    const height = parseFloat(document.getElementById('height').value);
+                    const resultDiv = document.getElementById('bmi-result');
+
+                    if (weight > 0 && height > 0) {
+                        const heightInMeters = height / 100;
+                        const bmi = (weight / (heightInMeters * heightInMeters)).toFixed(1);
+                        let category = '';
+                        if (bmi < 18.5) category = 'Underweight';
+                        else if (bmi < 24.9) category = 'Normal weight';
+                        else if (bmi < 29.9) category = 'Overweight';
+                        else category = 'Obesity';
+                        
+                        resultDiv.innerHTML = `
+                            <p class="text-4xl font-bold">${bmi}</p>
+                            <p class="text-lg text-indigo-500 font-semibold mt-1">${category}</p>
+                        `;
+                    } else {
+                        resultDiv.innerHTML = '';
+                    }
+                });
+            }
+
+            // --- NEW: AI Coach Renderer ---
+            renderAICoach() {
+                this.content.innerHTML = `
+                    <div class="flex flex-col h-full max-h-[calc(100vh-4rem)]">
+                        <h1 class="text-3xl font-bold mb-4">AI Fitness Coach</h1>
+                        <div id="chat-window" class="flex-grow bg-white dark:bg-gray-800 rounded-xl shadow-md p-4 overflow-y-auto flex flex-col space-y-4">
+                            <!-- Chat messages will appear here -->
+                             <div class="chat-bubble ai-bubble">
+                                Hello! I'm your AI Fitness Coach. Ask me anything about workouts, nutrition, or general health.
+                            </div>
+                        </div>
+                        <form id="chat-form" class="mt-4 flex items-center space-x-2">
+                            <input type="text" id="chat-input" placeholder="Ask a fitness question..." class="flex-grow bg-gray-200 dark:bg-gray-700 border-transparent rounded-lg p-3 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                            <button type="submit" class="bg-indigo-500 text-white p-3 rounded-lg hover:bg-indigo-600 disabled:bg-indigo-300">
+                                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"></path></svg>
+                            </button>
+                        </form>
+                    </div>
+                `;
+
+                const chatForm = document.getElementById('chat-form');
+                chatForm.addEventListener('submit', (e) => {
+                    e.preventDefault();
+                    this.handleChatMessage();
+                });
+            }
+
+            // --- NEW: AI Coach Logic ---
+            async handleChatMessage() {
+                const chatInput = document.getElementById('chat-input');
+                const chatWindow = document.getElementById('chat-window');
+                const userMessage = chatInput.value.trim();
+
+                if (!userMessage) return;
+
+                // 1. Display the user's message
+                const userBubble = document.createElement('div');
+                userBubble.className = 'chat-bubble user-bubble';
+                userBubble.textContent = userMessage;
+                chatWindow.appendChild(userBubble);
+                
+                chatInput.value = ''; // Clear the input
+                chatWindow.scrollTop = chatWindow.scrollHeight; // Scroll to bottom
+
+                // 2. Display a typing indicator
+                const typingIndicator = document.createElement('div');
+                typingIndicator.id = 'typing-indicator';
+                typingIndicator.className = 'chat-bubble ai-bubble flex items-center space-x-1';
+                typingIndicator.innerHTML = `
+                    <span class="typing-dot h-2 w-2 bg-gray-400 rounded-full"></span>
+                    <span class="typing-dot h-2 w-2 bg-gray-400 rounded-full" style="animation-delay: 0.2s;"></span>
+                    <span class="typing-dot h-2 w-2 bg-gray-400 rounded-full" style="animation-delay: 0.4s;"></span>
+                `;
+                chatWindow.appendChild(typingIndicator);
+                chatWindow.scrollTop = chatWindow.scrollHeight;
+
+                // 3. Call the Gemini API and get a response
+                try {
+                    const aiResponse = await this.callGeminiAPI(userMessage);
+
+                    // 4. Remove typing indicator and display AI response
+                    typingIndicator.remove();
+                    const aiBubble = document.createElement('div');
+                    aiBubble.className = 'chat-bubble ai-bubble';
+                    aiBubble.textContent = aiResponse;
+                    chatWindow.appendChild(aiBubble);
+                    chatWindow.scrollTop = chatWindow.scrollHeight;
+
+                } catch (error) {
+                    typingIndicator.remove();
+                    const errorBubble = document.createElement('div');
+                    errorBubble.className = 'chat-bubble ai-bubble';
+                    errorBubble.textContent = "Sorry, I couldn't get a response right now. Please try again later.";
+                    chatWindow.appendChild(errorBubble);
+                    chatWindow.scrollTop = chatWindow.scrollHeight;
+                    console.error("Error calling Gemini API:", error);
+                }
+            }
+            
+            async callGeminiAPI(userQuery) {
+                // This is the "persona" for our AI. It tells the AI how to behave.
+                const systemPrompt = "You are a friendly and encouraging AI Fitness Coach. Provide safe, helpful, and concise advice on fitness, nutrition, and general health. Do not give medical advice. Keep your answers relatively short and easy to understand.";
+
+                // --- FIX: PASTE YOUR API KEY HERE ---
+                // You need to get a free API key from Google AI Studio (aistudio.google.com)
+                const apiKey = "AIzaSyAvfMqkbramqzLknAebnroBZNNrfiqBrb8"; 
+                const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-05-20:generateContent?key=${apiKey}`;
+
+                const payload = {
+                    contents: [{
+                        parts: [{ text: userQuery }]
+                    }],
+                    systemInstruction: {
+                        parts: [{ text: systemPrompt }]
+                    },
+                };
+
+                const response = await fetch(apiUrl, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+
+                if (!response.ok) {
+                    throw new Error(`API call failed with status: ${response.status}`);
+                }
+
+                const result = await response.json();
+                
+                // Extract the text from the response
+                // The ?. is optional chaining, which prevents errors if the path doesn't exist.
+                const text = result.candidates?.[0]?.content?.parts?.[0]?.text;
+                
+                if (!text) {
+                     throw new Error("No text found in API response.");
+                }
+                
+                return text;
+            }
+            
+            renderNotFound() {
+                this.content.innerHTML = `<h1 class="text-2xl font-bold">404 - Page Not Found</h1>`;
+            }
+
+            // --- API & Data Helpers ---
+            async fetchAPI(endpoint) {
+                try {
+                    const response = await fetch(`/api/${endpoint}`);
+                    if (!response.ok) throw new Error('Network response was not ok');
+                    return await response.json();
+                } catch (error) {
+                    console.error(`Failed to fetch ${endpoint}:`, error);
+                    return [];
+                }
+            }
+            
+            async createItem(endpoint, data, callback) {
+                try {
+                    await fetch(`/api/${endpoint}`, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(data),
+                    });
+                    if (callback) callback();
+                } catch (error) {
+                    console.error(`Failed to create item in ${endpoint}:`, error);
+                }
+            }
+
+            async updateItem(endpoint, id, data, callback) {
+                try {
+                    await fetch(`/api/${endpoint}/${id}`, {
+                        method: 'PUT',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(data),
+                    });
+                    if (callback) callback();
+                } catch (error) {
+                    console.error(`Failed to update item in ${endpoint}:`, error);
+                }
+            }
+            
+            async deleteItem(endpoint, id, callback) {
+                if (!confirm('Are you sure you want to delete this item?')) return;
+                try {
+                    await fetch(`/api/${endpoint}/${id}`, { method: 'DELETE' });
+                    if (callback) callback();
+                } catch (error) {
+                    console.error(`Failed to delete item in ${endpoint}:`, error);
+                }
+            }
+
+            // --- UI Components ---
+            
+            showModal({ title, body, onSave }) {
+                const modalHTML = `
+                <div id="app-modal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4">
+                    <div class="bg-white dark:bg-gray-800 rounded-lg shadow-xl w-full max-w-md p-6">
+                        <div class="flex justify-between items-center mb-4">
+                            <h2 class="text-xl font-bold">${title}</h2>
+                            <button id="modal-close-btn" class="text-gray-500 hover:text-gray-800 dark:hover:text-white">&times;</button>
+                        </div>
+                        <div id="modal-body">${body}</div>
+                        <div class="flex justify-end space-x-4 mt-6">
+                            <button id="modal-cancel-btn" class="px-4 py-2 bg-gray-200 dark:bg-gray-700 rounded-lg hover:bg-gray-300 dark:hover:bg-gray-600">Cancel</button>
+                            <button id="modal-save-btn" class="px-4 py-2 bg-indigo-500 text-white rounded-lg hover:bg-indigo-600">Save</button>
+                        </div>
+                    </div>
+                </div>`;
+                document.getElementById('modal-placeholder').innerHTML = modalHTML;
+                
+                document.getElementById('modal-save-btn').onclick = onSave;
+                document.getElementById('modal-close-btn').onclick = this.hideModal;
+                document.getElementById('modal-cancel-btn').onclick = this.hideModal;
+            }
+
+            hideModal() {
+                document.getElementById('modal-placeholder').innerHTML = '';
+            }
+
+            // --- Theme Management ---
+            initTheme() {
+                if (localStorage.getItem('theme') === 'light') {
+                    document.documentElement.classList.remove('dark');
+                    document.getElementById('theme-icon-dark').classList.add('hidden');
+                    document.getElementById('theme-icon-light').classList.remove('hidden');
+                } else {
+                    document.documentElement.classList.add('dark');
+                    document.getElementById('theme-icon-dark').classList.remove('hidden');
+                    document.getElementById('theme-icon-light').classList.add('hidden');
+                }
+            }
+
+            toggleTheme() {
+                document.documentElement.classList.toggle('dark');
+                const isDark = document.documentElement.classList.contains('dark');
+                localStorage.setItem('theme', isDark ? 'dark' : 'light');
+                this.initTheme();
+            }
+
+            // --- Web Notifications ---
+            checkNotificationPermission() {
+                if ('Notification' in window) {
+                    if (Notification.permission !== 'granted' && Notification.permission !== 'denied') {
+                         document.getElementById('notification-banner').classList.remove('hidden');
+                    }
+                    this.scheduleMedicineNotifications();
+                }
+            }
+            
+            async scheduleMedicineNotifications() {
+                if (Notification.permission !== 'granted') return;
+                const medicines = await this.fetchAPI('medicines');
+                const now = new Date();
+                const currentTime = `${now.getHours().toString().padStart(2, '0')}:${now.getMinutes().toString().padStart(2, '0')}`;
+                
+                medicines.forEach(med => {
+                    if (med.time === currentTime) {
+                        new Notification('Medicine Reminder', {
+                            body: `It's time to take your ${med.name} (${med.dosage}).`,
+                            icon: '/favicon.ico' // You can add a favicon for the notification icon
+                        });
+                    }
+                });
+                
+                // Check every minute
+                setTimeout(this.scheduleMedicineNotifications.bind(this), 60000);
+            }
+
+        } // End of FitCareApp class
+
+    </script>
+</body>
+</html>
+
